@@ -137,17 +137,24 @@ user data must download it from S3. The spokes have no NAT gateways, and the
 cross-VPC DNS configuration needed to reach the Hub endpoints is deferred to
 the next lab. Until that is configured, SSM access is not expected to work.
 
-## Key networking distinction
+## Gateway Endpoint vs Interface Endpoint
 
 | Feature | Gateway endpoint | Interface endpoint |
 |---|---|---|
-| Endpoint network interface (ENI) | No | Yes |
-| Endpoint security group | No | Yes |
-| Route table association | Required | Not required for same-VPC access |
-| Accessible through VPC peering | No | Can be reached using peering routes, DNS, and security-group rules |
-| Typical AWS services | S3 and DynamoDB | SSM, `ssmmessages`, and many others |
+| Access from the same VPC | Yes | Yes |
+| Access from peered VPCs | No | Possible with routes, DNS, and security-group rules |
+| Cross-account VPC access | No shared endpoint access | Possible, depending on peering or PrivateLink configuration and permissions |
+| Cross-region VPC access | No | Depends on service and network configuration; not automatic |
+| Route table association | Required | Not required |
+| ENI | No | Yes |
+| Endpoint security group | Not required | Required |
+| Endpoint charges | No endpoint hourly or data-processing charge | Hourly and data-processing charges |
 
-The current configuration uses interface endpoints, so no endpoint route-table
-association is needed. VPC peering routes are still needed for spoke traffic to
-reach the Hub endpoint ENIs. Cross-VPC DNS configuration is covered in the
-next lab.
+An interface endpoint creates one or more Elastic Network Interfaces (ENIs) in
+the selected subnets. Those ENIs provide the private IP addresses that clients
+connect to. A gateway endpoint has no ENIs; it uses route-table entries for
+supported services such as S3 and DynamoDB.
+
+This project uses interface endpoints in the Hub. Its spokes need VPC peering
+routes and security-group permission to reach the Hub endpoint ENIs. Cross-VPC
+DNS configuration is deferred to the next lab.
