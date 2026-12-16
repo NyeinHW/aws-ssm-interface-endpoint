@@ -46,7 +46,7 @@ resource "aws_vpc_endpoint" "s3" {
   dns_options {
     private_dns_only_for_inbound_resolver_endpoint = false
   }
-  
+
   tags = {
     Name = "${var.hub_prefix}-s3-endpoint"
   }
