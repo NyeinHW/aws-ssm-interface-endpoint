@@ -223,12 +223,18 @@ active connection to Systems Manager. The instance ID and command can be
 correct; this error is about the managed instance's connection, not the
 Terraform output.
 
-This is expected if the SSM Agent is missing, stopped, or cannot reach its
-service endpoints. In this project, the custom AMI has the agent removed and
-user data must download it from S3. Check that the Route 53 Resolver endpoints
-and forwarding rules are available, that the spoke DNS security groups permit
-queries to the Hub inbound endpoint, and that the S3 download and SSM service
-connections can use the private endpoint addresses.
+The SSM connectivity issue reported on the `ssm-interface-with-dns-enabled-true`
+branch was resolved with the Route 53 Resolver configuration in `dns.tf`.
+Each spoke forwards S3 and SSM
+service-name queries to the Hub, where they resolve to the interface endpoint
+private IPs. This allows the SSM Agent to reach S3 and the SSM endpoints over
+the peering connection. With Resolver forwarding in place when the instances
+are launched, no instance replacement is needed for that DNS issue.
+
+If `TargetNotConnected` occurs for another reason, check that the user-data
+installation succeeded, the SSM Agent is running, the instance profile is
+attached, and the endpoint routes and security-group rules allow the required
+traffic.
 
 ## Testing and verification
 
@@ -268,24 +274,7 @@ sudo tail -f /var/log/amazon/ssm/amazon-ssm-agent.log
 
 The user-data template redirects its output to `/var/log/user-data.log`.
 
-### 4. Test the S3 download
-
-```bash
-curl -v --fail \
-  https://s3.ap-southeast-1.amazonaws.com/amazon-ssm-ap-southeast-1/latest/debian_amd64/amazon-ssm-agent.deb \
-  -o /tmp/amazon-ssm-agent.deb
-```
-
-The download should succeed and connect to a private Hub endpoint IP. You can
-also test the virtual-hosted-style S3 URL:
-
-```bash
-curl -v --fail \
-  https://amazon-ssm-ap-southeast-1.s3.ap-southeast-1.amazonaws.com/latest/debian_amd64/amazon-ssm-agent.deb \
-  -o /tmp/amazon-ssm-agent.deb
-```
-
-### 5. Verify there is no public internet egress
+### 4. Verify there is no public internet egress
 
 ```bash
 curl -I --connect-timeout 5 --max-time 10 https://www.google.com
