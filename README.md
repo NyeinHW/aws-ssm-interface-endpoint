@@ -1,6 +1,3 @@
-<<<<<<< Updated upstream
-# aws-ssm-interface-endpoint
-=======
 # aws-ssm-interface-endpoint
 
 This project deploys one private Hub-and-Spoke environment in each of
@@ -272,4 +269,3 @@ terraform destroy
 
 The Packer AMI and its snapshots are not managed by Terraform and remain after
 destroy; remove them separately if they are no longer needed.
->>>>>>> Stashed changes
